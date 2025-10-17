@@ -1,0 +1,138 @@
+﻿
+@{
+    ViewData["Title"] = "Detay";
+    Layout = "~/Views/Shared/_Home.cshtml";
+}
+@model eticaret.Modeller.SiparisDetayViewModel
+<style>
+    .card {
+        border-radius: 1rem;
+    }
+
+    .table th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 6px 10px;
+        border-radius: 0.5rem;
+    }
+
+    .btn-outline-primary {
+        border-radius: 0.5rem;
+    }
+
+    .hover-card {
+        transition: all 0.25s ease;
+        border-radius: 12px;
+    }
+
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+        }
+
+    .card img {
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+
+</style>
+<div class="container mt-4">
+    <div class="row">
+        <!-- Sol Menü -->
+        <div class="col-md-4 col-lg-3 mb-4">
+            @Html.Partial("_ProfileMenu")
+        </div>
+
+        <!-- Sağ İçerik -->
+        <div class="col-md-8 col-lg-9">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-body p-4">
+
+                    <!-- Başlık -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold mb-0">
+                            <i class="bi bi-bag-check text-primary me-2"></i> Sipariş #@Model.Siparis.Id
+                        </h4>
+                        <a asp-controller="Siparis" asp-action="Listele" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-arrow-left"></i> Geri Dön
+                        </a>
+                    </div>
+                    <hr />
+
+                    <!-- Sipariş Bilgisi -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Tarih:</strong> @Model.Siparis.Tarih?.ToString("dd.MM.yyyy")</p>
+                            <p>
+                                <strong>Durum:</strong>
+                                @{
+                                    var durum = Model.Siparis.Durum ?? 0;
+                                    string badge = durum switch
+                                    {
+                                        1 => "badge bg-warning text-dark",
+                                        2 => "badge bg-info text-dark",
+                                        3 => "badge bg-success",
+                                        _ => "badge bg-secondary"
+                                    };
+                                    string text = durum switch
+                                    {
+                                        1 => "Hazırlanıyor",
+                                        2 => "Kargoda",
+                                        3 => "Teslim Edildi",
+                                        _ => "Beklemede"
+                                    };
+                                }
+                                <span class="@badge">@text</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p>
+                                <strong>Toplam Tutar:</strong>
+                                <span class="fw-semibold text-primary">@Model.Siparis.Toplam?.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Ürün Kartları -->
+                    <div class="row g-4">
+                        @foreach (var urun in Model.Urunler)
+                        {
+                            <div class="col-sm-6 col-lg-4">
+                                <div class="card border-0 shadow-sm h-100 hover-card">
+                                    <img src="~/uploads/@urun.Gorsel" class="card-img-top" alt="@urun.Ad" style="height:180px;object-fit:cover;">
+                                    <div class="card-body text-center">
+                                        <h6 class="fw-semibold mb-1 text-truncate">@urun.Ad</h6>
+                                        <p class="text-muted small mb-1">
+                                            <i class="bi bi-palette"></i> @urun.Renk
+                                            @if (!string.IsNullOrEmpty(urun.Beden))
+                                            {
+                                                <span> | <i class="bi bi-rulers"></i> @urun.Beden</span>
+                                                ;
+                                            }
+                                        </p>
+                                        <p class="fw-semibold text-primary mb-1">@urun.Fiyat.ToString("C0", new System.Globalization.CultureInfo("tr-TR"))</p>
+                                        <p class="small text-muted mb-0">Adet: @urun.Adet</p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.Urunler == null || !Model.Urunler.Any())
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-box fs-1 mb-3 d-block"></i>
+                            <p>Bu siparişe ait ürün bulunamadı.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,41 @@
+﻿@model List<eticaret.Modeller.UrunListeViewModel>
+@{
+    ViewData["Title"] = "Urunler";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+}
+
+
+<div class="col">
+    <div class="table-responsive table--no-card m-b-30 has-scroll">
+        
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Ürün Adı</th>
+            <th>Kategori</th>
+            <th>Alış</th>
+            <th>Satış</th>
+            <th>İndirimli</th>
+            <th>Stok</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Id</td>
+                <td>@u.UrunAdi</td>
+                <td>@u.KategoriAdi</td>
+                <td>@u.Alis</td>
+                <td>@u.Satis</td>
+                <td>@u.IndirimliFiyat</td>
+                <td>@u.Stok</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+    </div>
+</div>

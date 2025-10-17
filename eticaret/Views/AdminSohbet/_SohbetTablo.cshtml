@@ -1,0 +1,36 @@
+﻿
+@{
+    Layout = null;
+}
+
+@model List<eticaret.Models.SohbetOturumlari>
+
+@if (Model != null && Model.Any())
+{
+    int i = 1;
+    foreach (var oturum in Model)
+    {
+        <tr>
+            <td>@i</td>
+            <td>@oturum.MusteriId</td>
+            <td>@oturum.OturumKodu</td>
+            <td>@oturum.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+            <td>
+                <span class="badge bg-success">Aktif</span>
+            </td>
+            <td>
+                <a href="@Url.Action("Detay", "AdminSohbet", new { oturumKodu = oturum.OturumKodu })"
+                   class="btn btn-primary btn-sm">
+                    Görüntüle
+                </a>
+            </td>
+        </tr>
+        i++;
+    }
+}
+else
+{
+    <tr>
+        <td colspan="6" class="text-center text-muted">Aktif sohbet bulunmuyor.</td>
+    </tr>
+}

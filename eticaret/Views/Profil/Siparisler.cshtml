@@ -1,0 +1,119 @@
+﻿
+@{
+    ViewData["Title"] = "Siparisler";
+    Layout = "~/Views/Shared/_Home.cshtml";
+}
+@model List<eticaret.Modeller.SiparisListeDto>
+<style>
+    .card {
+        border-radius: 1rem;
+    }
+
+    .table th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 6px 10px;
+        border-radius: 0.5rem;
+    }
+
+    .btn-outline-primary {
+        border-radius: 0.5rem;
+    }
+
+    .hover-card {
+        transition: all 0.25s ease;
+        border-radius: 12px;
+    }
+
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+        }
+
+    .card img {
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+
+    
+</style>
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Sol Menü -->
+        <div class="col-md-4 col-lg-3 mb-4">
+            @Html.Partial("_ProfileMenu")
+        </div>
+
+        <!-- Sağ İçerik -->
+        <div class="col-md-8 col-lg-9">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-4">
+                        <i class="bi bi-bag-check me-2 text-primary"></i> Siparişlerim
+                    </h4>
+
+                    @if (Model == null || !Model.Any())
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-bag-x fs-1 mb-3 d-block"></i>
+                            <p>Henüz siparişiniz bulunmuyor.</p>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Alışverişe Başla</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row g-3">
+                            @foreach (var siparis in Model)
+                            {
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card h-100 border-0 shadow-sm hover-card">
+                                        <img src="@siparis.IlkGorsel" class="card-img-top" style="height:180px;object-fit:cover;" alt="Sipariş Ürünü">
+                                        <div class="card-body">
+                                            <h6 class="fw-semibold">Sipariş #@siparis.Id</h6>
+                                            <p class="small text-muted mb-1">
+                                                @siparis.Tarih?.ToString("dd.MM.yyyy") |
+                                                <span class="text-secondary">@siparis.UrunSayisi ürün</span>
+                                            </p>
+                                            <p class="fw-semibold text-primary mb-2">
+                                                @siparis.Toplam?.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))
+                                            </p>
+
+                                            @{
+                                                string badge = siparis.Durum switch
+                                                {
+                                                    1 => "badge bg-warning text-dark",
+                                                    2 => "badge bg-info text-dark",
+                                                    3 => "badge bg-success",
+                                                    _ => "badge bg-danger"
+                                                };
+                                                string durumText = siparis.Durum switch
+                                                {
+                                                    1 => "Hazırlanıyor",
+                                                    2 => "Kargoda",
+                                                    3 => "Teslim Edildi",
+                                                    _ => "İptal"
+                                                };
+                                            }
+                                            <span class="@badge">@durumText</span>
+                                        </div>
+                                        <div class="card-footer bg-transparent border-0 text-end">
+                                            <a asp-controller="Profil" asp-action="Detay" asp-route-id="@siparis.Id" class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-eye"></i> Detay
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

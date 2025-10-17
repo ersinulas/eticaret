@@ -1,0 +1,206 @@
+﻿
+@{
+    ViewData["Title"] = "UrunEkle";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+}
+@model eticaret.Modeller.UrunKayit
+
+<div class="col">
+    <div class="card">
+        <div class="card-header">
+            <strong>Urun</strong> Ekle
+        </div>
+        <div class="card-body card-body">
+            <form action="" method="post" enctype="multipart/form-data" class="form-horizontal">
+                
+                <div class="row mb-3">
+                    <div class="col col-md-3">
+                        <label for="text-input" class=" form-control-label">Urun Adı</label>
+                    </div>
+                    <div class="col-12 col-md-9">
+                        <input type="text" id="text-input" name="UrunAdi" placeholder="Urun Adı" class="form-control">
+                        <small class="form-text text-muted">Urun Adını Giriniz</small>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col col-md-3">
+                        <label for="email-input" class=" form-control-label">Stok Adeti</label>
+                    </div>
+                    <div class="col-12 col-md-9">
+                        <input type="number" id="email-input" name="Stok" placeholder="Adet" class="form-control">
+                        <small class="form-text text-muted">Urun Sayısını Giriniz</small>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col col-md-3">
+                        <label for="textarea-input" class=" form-control-label">Urun Acıklaması</label>
+                    </div>
+                    <div class="col-12 col-md-9">
+                        <textarea name="Aciklama" id="editor" rows="9" placeholder="Content..." class="form-control"></textarea>
+                    </div>
+                    <script>
+                        tinymce.init({
+                          selector: '#editor',
+                          height: 500, // editör yüksekliği
+                          language: 'tr', // Türkçe dil paketi
+                          plugins: [
+                            'advlist autolink lists link image charmap preview anchor',
+                            'searchreplace visualblocks code fullscreen',
+                            'insertdatetime media table help wordcount',
+                            'emoticons autosave save hr pagebreak print',
+                            'directionality imagetools paste'
+                          ],
+                          toolbar: `undo redo | blocks fontfamily fontsize | bold italic underline strikethrough forecolor backcolor |
+                                    alignleft aligncenter alignright alignjustify | bullist numlist outdent indent |
+                                    link image media table emoticons charmap | hr pagebreak | code fullscreen preview print save`,
+                          menubar: 'file edit view insert format tools table help',
+                          branding: false, // TinyMCE logosunu gizle
+                          content_style: "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }",
+
+                          /* Resim yükleme ayarı (basit base64) */
+                          images_upload_url: 'upload.php',   // kendi upload.php dosyana yönlendir
+                          automatic_uploads: true,
+                          file_picker_types: 'image',
+                          file_picker_callback: function (cb, value, meta) {
+                              var input = document.createElement('input');
+                              input.setAttribute('type', 'file');
+                              input.setAttribute('accept', 'image/*');
+                              input.onchange = function () {
+                                  var file = this.files[0];
+                                  var reader = new FileReader();
+                                  reader.onload = function () {
+                                      cb(reader.result, { title: file.name });
+                                  };
+                                  reader.readAsDataURL(file);
+                              };
+                              input.click();
+                          }
+                        });
+                    </script>
+
+                </div>
+                <div class="row mb-3">
+                    <div class="col col-md-3">
+                        <label for="password-input" class=" form-control-label">Alış Fiyatı</label>
+                    </div>
+                    <div class="col-12 col-md-9">
+                        <input type="Text" id="password-input" name="Alis" placeholder="Tutar" class="form-control">
+                        <small class="form-text text-muted">Urun Alış Fiİyatınız</small>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col col-md-3">
+                        <label for="password-input" class=" form-control-label">Satış Fiyatı</label>
+                    </div>
+                    <div class="col-12 col-md-9">
+                        <input type="Text" id="password-input" name="Satis" placeholder="Tutar" class="form-control">
+                        <small class="form-text text-muted">Urun Satış Fiyatınız</small>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col col-md-3">
+                        <label for="password-input" class=" form-control-label">İndirimli Fiyatı</label>
+                    </div>
+                    <div class="col-12 col-md-9">
+                        <input type="Text" id="password-input" name="Indirimli" placeholder="Tutar" class="form-control">
+                        <small class="form-text text-muted">Urun İndirili Fiyatınız</small>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col col-md-3">
+                        <label class="form-control-label">Kategori</label>
+                    </div>
+
+                    <div class="col-12 col-md-9" id="kategori-chain">
+                        <!-- Kök select -->
+                        <select class="form-select form-select-lg kategori-select" name="Kategori">
+                            <option value="">Kategori Seç</option>
+                            @foreach (var item in Model.Kategorilerim)
+                            {
+                                <option value="@item.Id">@item.KategoriAdi</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+                <script>
+                    (function () {
+                      const $jq = window.jQuery;          // alias
+                      const $chain = $jq('#kategori-chain');
+
+                      $chain.on('change', '.kategori-select', function () {
+                        const $this = $jq(this);
+                        const val = $this.val();
+
+                        $this.nextAll('.kategori-select').remove();
+                        $chain.find('.kategori-select').removeAttr('name');
+                        $this.attr('name', 'Kategori');
+                        if (!val) return;
+
+                        const isRoot = $this.is($chain.children('.kategori-select').first());
+                        const url = isRoot
+                          ? '@Url.Action("KategoriGetir", "Admin")'
+                          : '@Url.Action("AltKategoriGetir", "Admin")';
+
+                        $jq.get(url, { id: val }, function (html) {
+                          const raw = (html || '').trim();
+                          if (!raw) return;
+
+                          let $sel = $jq(raw);
+                          if (!$sel.is('select')) {
+                            $sel = $jq(raw).filter('select').add($jq(raw).find('select')).first();
+                          }
+                          if (!$sel.length) return;
+
+                          $sel.removeAttr('id onchange name')
+                              .addClass('form-select form-select-lg kategori-select');
+
+                          $chain.append($sel);
+                          $chain.find('.kategori-select').removeAttr('name')
+                                .last().attr('name', 'Kategori');
+                        }, 'html');
+                      });
+                    })();
+                </script>
+
+
+                <div class="row mb-3">
+                    <div class="col col-md-3">
+                        <label for="selectLg" class=" form-control-label">Vergi Dilimi</label>
+                    </div>
+                    <div class="col-12 col-md-9">
+                        <select name="Vergi" id="selectLg" class="form-select form-select-lg">
+                            @foreach (var item in Model.Vergiler)
+                            {
+                                <option value="@item.Id">@item.Adi - @item.Orani %</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+              
+               
+                <div class="row mb-3">
+                    <div class="col col-md-3">
+                        <label for="file-multiple-input" class=" form-control-label">Ürün Görselleri
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-9">
+                        <input type="file" id="file-multiple-input" name="Gorseller" multiple="" class="form-control">
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <button type="reset" class="btn btn-danger btn-sm">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+       
+
+
+

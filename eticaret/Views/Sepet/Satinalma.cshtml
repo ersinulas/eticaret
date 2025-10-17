@@ -1,0 +1,316 @@
+﻿@{
+    ViewData["Title"] = "Ödeme Sayfası";
+    var toplamTutar = ViewBag.ToplamTutar ?? "0,00 ₺";
+    var userId = ViewBag.MisafirId;
+    var adresler = ViewBag.Adresler as IEnumerable<dynamic>;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+ 
+
+    .odeme-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 50px;
+        justify-content: center;
+        align-items: flex-start;
+        margin: 40px auto;
+        max-width: 1200px;
+    }
+
+    /* Adres kutuları */
+    .adres-kutular {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .adres-kutu {
+        background: #fff;
+        border: 2px solid #ccc;
+        border-radius: 12px;
+        padding: 15px;
+        width: 260px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .adres-kutu:hover {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .adres-kutu.secilen {
+            border-color: #007bff;
+            background: #e8f0ff;
+        }
+
+        .adres-kutu h5 {
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .adres-kutu p {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 0;
+        }
+
+    .form-box {
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        padding: 30px;
+        width: 450px;
+    }
+
+        .form-box h3 {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .form-box label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-box input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+            .form-box input:focus {
+                border-color: #007bff;
+            }
+
+    .btn-primary {
+        background: #0066ff;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        width: 100%;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .btn-primary:hover {
+            background: #0052cc;
+        }
+
+    .tutar {
+        text-align: center;
+        margin-top: 15px;
+        font-weight: 600;
+    }
+
+    /* Kart önizleme */
+    .kart-preview {
+        width: 480px;
+        height: 260px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #0066ff, #00c6ff);
+        color: #fff;
+        padding: 25px;
+        position: relative;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+    }
+
+    .kart-brand {
+        position: absolute;
+        right: 25px;
+        top: 25px;
+        font-weight: 600;
+        font-size: 22px;
+    }
+
+    .kart-numara {
+        font-size: 24px;
+        margin-top: 80px;
+        letter-spacing: 3px;
+    }
+
+    .kart-isim {
+        position: absolute;
+        bottom: 55px;
+        left: 25px;
+        font-size: 16px;
+    }
+
+    .kart-tarih {
+        position: absolute;
+        bottom: 55px;
+        right: 25px;
+        font-size: 16px;
+    }
+
+    .kart-cvv {
+        position: absolute;
+        bottom: 25px;
+        right: 25px;
+        font-size: 14px;
+    }
+
+    .alt-form {
+        display: none;
+        border-top: 1px solid #ddd;
+        margin-top: 15px;
+        padding-top: 15px;
+    }
+</style>
+
+<div class="odeme-wrapper">
+    <div class="form-box">
+        @if (userId != null)
+        {
+            <h3>Adres Seçimi</h3>
+            <div class="adres-kutular">
+                @foreach (var adres in adresler)
+                {
+                    <div class="adres-kutu" data-id="@adres.Id">
+                        <h5>@adres.Baslik</h5>
+                        <p>@adres.AcikAdres</p>
+                        <p><strong>@adres.Il / @adres.Ilce</strong></p>
+                    </div>
+                }
+            </div>
+
+            <hr style="margin:25px 0;">
+
+            <h3>Kart Bilgileri</h3>
+            <label>Kart Numarası</label>
+            <input type="text" id="kartNumara" maxlength="19" placeholder="XXXX XXXX XXXX XXXX" />
+
+            <label>Kart Üzerindeki İsim</label>
+            <input type="text" id="kartIsim" placeholder="İsim Soyisim" />
+
+            <label>Son Kullanma Tarihi</label>
+            <input type="text" id="kartTarih" maxlength="5" placeholder="AA/YY" />
+
+            <label>CVV</label>
+            <input type="text" id="kartCvv" maxlength="3" placeholder="XXX" />
+
+            <button class="btn-primary" onclick="odemeonay()">Ödemeyi Tamamla</button>
+            <div class="tutar">Toplam Tutar: <span>@toplamTutar</span></div>
+        }
+        else
+        {
+            <h3>Devam Etmek İçin Seçim Yap</h3>
+            <button id="btnGiris" class="btn-primary" style="background:#333;">Giriş Yap</button>
+            <button id="btnUyeOlmadan" class="btn-primary">Üye Olmadan Devam Et</button>
+
+            <div class="alt-form" id="uyeOlmadanForm">
+                <h4>İletişim ve Teslimat Bilgileri</h4>
+                <label>Ad Soyad</label>
+                <input type="text" placeholder="Ad Soyad" />
+
+                <label>E-posta</label>
+                <input type="email" placeholder="E-posta Adresi" />
+
+                <label>Telefon</label>
+                <input type="text" placeholder="05xxxxxxxxx" />
+
+                <label>Adres</label>
+                <input type="text" placeholder="Adres bilgisi" />
+
+                <label>İl / İlçe</label>
+                <input type="text" placeholder="İl / İlçe" />
+
+                <button class="btn-primary">Devam Et ve Öde</button>
+            </div>
+
+            <div class="tutar">Toplam Tutar: <span>@toplamTutar</span></div>
+        }
+    </div>
+
+    @if (userId != null)
+    {
+        <div class="kart-preview" id="kart">
+            <div class="kart-numara" id="numara">#### #### #### ####</div>
+            <div class="kart-isim" id="isim">İSİM SOYİSİM</div>
+            <div class="kart-tarih" id="tarih">AA/YY</div>
+            <div class="kart-cvv" id="cvv">CVV</div>
+            <div class="kart-brand" id="tur">KART</div>
+        </div>
+    }
+</div>
+
+<script>
+    // Giriş yapılmadıysa
+    document.getElementById("btnGiris")?.addEventListener("click", () => {
+        window.location.href = "/Home/Uye";
+    });
+
+    document.getElementById("btnUyeOlmadan")?.addEventListener("click", () => {
+        document.getElementById("uyeOlmadanForm").style.display = "block";
+    });
+
+    // Adres kutusu seçimi
+    document.querySelectorAll(".adres-kutu").forEach(kutu => {
+        kutu.addEventListener("click", function () {
+            document.querySelectorAll(".adres-kutu").forEach(k => k.classList.remove("secilen"));
+            this.classList.add("secilen");
+        });
+    });
+
+    // Kart animasyonu
+    const numara = document.getElementById("numara");
+    const isim = document.getElementById("isim");
+    const tarih = document.getElementById("tarih");
+    const cvv = document.getElementById("cvv");
+    const tur = document.getElementById("tur");
+    const kart = document.getElementById("kart");
+
+    document.getElementById("kartNumara")?.addEventListener("input", e => {
+        const val = e.target.value.replace(/\D/g, '').substring(0, 16);
+        e.target.value = val.replace(/(\d{4})(?=\d)/g, "$1 ");
+        numara.textContent = e.target.value.padEnd(19, "#");
+
+        if (/^4/.test(val)) { tur.textContent = "VISA"; kart.style.background = "linear-gradient(135deg, #0044cc, #0077ff)"; }
+        else if (/^5[1-5]/.test(val)) { tur.textContent = "MASTERCARD"; kart.style.background = "linear-gradient(135deg, #ff5f6d, #ffc371)"; }
+        else if (/^9792/.test(val)) { tur.textContent = "TROY"; kart.style.background = "linear-gradient(135deg, #2c5364, #203a43, #0f2027)"; }
+        else { tur.textContent = "KART"; kart.style.background = "linear-gradient(135deg, #0066ff, #00c6ff)"; }
+    });
+
+    document.getElementById("kartIsim")?.addEventListener("input", e => {
+        isim.textContent = e.target.value.toUpperCase() || "İSİM SOYİSİM";
+    });
+
+    document.getElementById("kartTarih")?.addEventListener("input", e => {
+        let val = e.target.value.replace(/\D/g, '').substring(0, 4);
+        if (val.length >= 3) val = val.substring(0, 2) + "/" + val.substring(2);
+        e.target.value = val;
+        tarih.textContent = val || "AA/YY";
+    });
+
+    document.getElementById("kartCvv")?.addEventListener("input", e => {
+        let val = e.target.value.replace(/\D/g, '').substring(0, 3);
+        e.target.value = val;
+        cvv.textContent = val || "CVV";
+    });
+        function odemeonay() {
+        const numara = document.getElementById("numara").textContent.replace(/\s/g, '');
+        const isim = document.getElementById("isim").textContent.trim().toLowerCase();
+        const tarih = document.getElementById("tarih").textContent.replace('/', '');
+        const cvv = document.getElementById("cvv").textContent.trim();
+
+        if (numara === "1111222233334444" && isim === "arzu bozbey" && tarih === "1026" && cvv === "111") {
+            window.location.href = "/Sepet/Onay";
+        } else {
+            window.location.href = "/Sepet/Iptal";
+        }
+    
+
+    }
+</script>

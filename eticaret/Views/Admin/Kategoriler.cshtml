@@ -1,0 +1,129 @@
+﻿
+@{
+    ViewData["Title"] = "Kategoriler";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+}
+@model eticaret.Modeller.Kategori
+   
+<div class="row my-5">
+   <div class="col-4 d-flex">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#KategoriEkle">Kategori Ekle</button>
+
+        <button class="btn btn-secondary mx-5" data-bs-toggle="modal" data-bs-target="#AltKategoriEkle">Alt Kategori Ekle</button>
+   </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="table-responsive table--no-card m-b-30 has-scroll">
+            <table class="table table-borderless table-striped table-earning">
+                <thead>
+                    <tr>
+                        
+                        <th>Ust Kategori</th>
+                        <th>Kategori Adı</th>
+                        
+                        <th>Ürün Sayısı</th>
+                        <th>İşlem</th>
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ktg in Model.AnaKategoriList)
+                    {
+                        <tr>
+                            <td></td>
+                            <td>@ktg.KategoriAdi</td>
+
+                            <td></td>
+                            <td><a asp-action="KategoriDuzenle" asp-controller="Duzenle" class="btn btn-warning mx-3" asp-route-id="@ktg.Id">Düzenle</a>
+                                <a asp-action="KategoriSil" asp-controller="Sil" class="btn btn-danger mx-3" asp-route-id="@ktg.Id">Sil</a>
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var ktg in Model.AltKategoriList)
+                    {
+                        <tr>
+                            <td>@ktg.AltkategoriId</td>
+                            <td>@ktg.KategoriAdi</td>
+
+                            <td></td>
+                            <td>
+                                <a asp-action="KategoriDuzenle" asp-controller="Duzenle" class="btn btn-warning mx-3" asp-route-id="@ktg.Id">Düzenle</a>
+                                <a asp-action="KategoriSil" asp-controller="Sil" class="btn btn-danger mx-3" asp-route-id="@ktg.Id">Sil</a>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+</div>
+<div class="modal fade" id="KategoriEkle" tabindex="-1" role="dialog" aria-labelledby="staticModalLabel" aria-hidden="true"
+     data-backdrop="static">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticModalLabel">Static Modal</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="KategoriEkle" asp-controller="Admin" method="post">
+            <div class="modal-body">
+                
+                    <label class="form-control-label">Kategori Adı</label>
+                    <input type="text" id="text-input" name="Kategori_Adi" placeholder="Kategori Adı" class="form-control">
+                    <input type="hidden" name="AnaKategori" value="0" />
+                
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+            </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="AltKategoriEkle" tabindex="-1" role="dialog" aria-labelledby="staticModalLabel" aria-hidden="true"
+     data-backdrop="static">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticModalLabel">Static Modal</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="KategoriEkle" asp-controller="Admin" method="post">
+                <div class="modal-body">
+
+                    <label class="form-control-label">Kategori Adı</label>
+                    <input type="text" id="text-input" name="Kategori_Adi" placeholder="Kategori Adı" class="form-control">
+                    <label class="form-control-label">Ana Kategori Seç</label>
+                    <select class="form-control" name="AnaKategori">
+                        @foreach (var anaktg in Model.AnaKategoriList)
+                        {
+                            <option value="@anaktg.Id">@anaktg.KategoriAdi</option>
+                        }
+                     
+                    </select>
+                    <label class="form-control-label">Alt Kategori Seç</label>
+                    <select class="form-control" name="AltKategori">
+                        <option value="0">Kategori Seç</option>
+                        @foreach (var altktg in Model.AltKategoriList)
+                        {
+                            <option value="@altktg.Id">@altktg.KategoriAdi</option>
+                        }
+                    </select>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,305 @@
+﻿
+@{
+    ViewData["Title"] = "UrunDetay";
+    Layout= "~/Views/Shared/_Home.cshtml";
+    int i = 0;
+    int k = 0;
+}
+@model eticaret.Modeller.Malzeme
+
+
+
+<!-- Breadcrumb End -->
+<!-- Product Details Section Begin -->
+<section class="product-details spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="product__details__pic">
+                    <div class="product__details__pic__left product__thumb nice-scroll">
+                        @foreach (var resim in Model.UrunGorsellerim)
+                        {
+                            i++;
+
+                            if (resim.Baslangic == true)
+                            {
+
+                                <a class="pt active" href="#product-@i">
+                                    <img src="@resim.Ad" alt="">
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="pt" href="#product-@i">
+                                    <img src="@resim.Ad" alt="">
+                            </a>
+                            }
+                        }
+                    </div>
+                    <div class="product__details__slider__content">
+                        <div class="product__details__pic__slider owl-carousel">
+                            @foreach (var yeni in Model.UrunGorsellerim)
+                            {
+                                k++;
+                                <img data-hash="product-@k" class="product__big__img" src="@yeni.Ad" alt="" >
+                            }
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="product__details__text">
+                    @foreach (var detay in Model.Urunlerim)
+                    {
+                        <h3>@detay.UrunAdi</h3>
+                        <div class="rating">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <span>( 138 reviews )</span>
+                        </div>
+                        if (detay.IndirimliFiyat != null)
+                        {
+                            <div class="product__details__price">$ @detay.IndirimliFiyat <span>$ @detay.Satis</span></div>
+                        }
+                        else
+                        {
+                            <div class="product__details__price">$ @detay.Satis </div>
+                        }
+                        <p>
+                            @Html.Raw(detay.Aciklama)
+                    </p>
+                    }
+                    <div class="product__details__button">
+                        <div class="quantity">
+                            <span>Ürün Adeti:</span>
+                            <div class="pro-qty">
+                                <input type="text" value="1">
+                            </div>
+                        </div>
+                        <a href="javascript:void(0);" class="cart-btn sepete-ekle" data-id="@Model.Urunlerim.First().Id">
+                            <span class="icon_bag_alt"></span> Sepete Ekle
+                         </a>
+                        <ul>
+                            <li><a href="#"><span class="icon_heart_alt"></span></a></li>
+                            <li><a href="#"><span class="icon_adjust-horiz"></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="product__details__widget">
+                        <ul>
+                            @foreach (var detay in Model.UrunDetaylarim)
+                            {
+                                string renk = detay.Renk;
+                                var renkler = renk.Split('.');
+                                <li>
+                                    <span>Renk Şeçimi:</span>
+                                    <div class="color__checkbox">
+                                        @foreach (var rengi in renkler)
+                                        {
+                                            <label for="@rengi">
+                                                <input type="radio" name="color__radio" id="@rengi" >
+                                                <span class="checkmark " style="background-color:@rengi"></span>
+                                            </label>
+                                        }
+                                    </div>
+                                </li>
+                                <li>
+                                    <span>Beden seçimi:</span>
+                                    <div class="size__btn">
+                                        @foreach (var beden in Model.UrunDetaylarim)
+                                        {
+                                            var bedeni = beden.Beden;
+                                            var bedenler = bedeni.Split(',');
+                                            for (int g = 0; g < bedenler.Count(); g++)
+                                            {
+                                                <label for="@bedenler[g]-btn" >
+                                                    <input name="beden" type="radio" id="@bedenler[g]-btn">
+                                                    @bedenler[g]
+                                            </label>
+                                            }
+                                        }
+                                    </div>
+                                </li>
+                                
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-12">
+                <div class="product__details__tab">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#tabs-1" role="tab">Description</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tabs-2" role="tab">Specification</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tabs-3" role="tab">Reviews ( 2 )</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="tabs-1" role="tabpanel">
+                            <h6>Description</h6>
+                            <p>
+                                Nemo 
+                            </p>
+                            <p>
+                                Lorem 
+                            </p>
+                        </div>
+                        <div class="tab-pane" id="tabs-2" role="tabpanel">
+                            <h6>Specification</h6>
+                            <p>
+                                Nemo 
+                            </p>
+                            <p>
+                                Lorem 
+                            </p>
+                        </div>
+                        <div class="tab-pane" id="tabs-3" role="tabpanel">
+                            <h6>Reviews ( 2 )</h6>
+                            <p>
+                                Nemo enim 
+                            </p>
+                            <p>
+                                Lorem ipsum
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="related__title">
+                    <h5>RELATED PRODUCTS</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product__item">
+                    <div class="product__item__pic set-bg" data-setbg="img/product/related/rp-1.jpg">
+                        <div class="label new">New</div>
+                        <ul class="product__hover">
+                            <li><a href="img/product/related/rp-1.jpg" class="image-popup"><span class="arrow_expand"></span></a></li>
+                            <li><a href="#"><span class="icon_heart_alt"></span></a></li>
+                            <li><a href="#"><span class="icon_bag_alt"></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="product__item__text">
+                        <h6><a href="#">Buttons tweed blazer</a></h6>
+                        <div class="rating">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <div class="product__price">$ 59.0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product__item">
+                    <div class="product__item__pic set-bg" data-setbg="img/product/related/rp-2.jpg">
+                        <ul class="product__hover">
+                            <li><a href="img/product/related/rp-2.jpg" class="image-popup"><span class="arrow_expand"></span></a></li>
+                            <li><a href="#"><span class="icon_heart_alt"></span></a></li>
+                            <li><a href="#"><span class="icon_bag_alt"></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="product__item__text">
+                        <h6><a href="#">Flowy striped skirt</a></h6>
+                        <div class="rating">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <div class="product__price">$ 49.0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product__item">
+                    <div class="product__item__pic set-bg" data-setbg="img/product/related/rp-3.jpg">
+                        <div class="label stockout">out of stock</div>
+                        <ul class="product__hover">
+                            <li><a href="img/product/related/rp-3.jpg" class="image-popup"><span class="arrow_expand"></span></a></li>
+                            <li><a href="#"><span class="icon_heart_alt"></span></a></li>
+                            <li><a href="#"><span class="icon_bag_alt"></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="product__item__text">
+                        <h6><a href="#">Cotton T-Shirt</a></h6>
+                        <div class="rating">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <div class="product__price">$ 59.0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product__item">
+                    <div class="product__item__pic set-bg" data-setbg="img/product/related/rp-4.jpg">
+                        <ul class="product__hover">
+                            <li><a href="img/product/related/rp-4.jpg" class="image-popup"><span class="arrow_expand"></span></a></li>
+                            <li><a href="#"><span class="icon_heart_alt"></span></a></li>
+                            <li><a href="#"><span class="icon_bag_alt"></span></a></li>
+                        </ul>
+                    </div>
+                    <div class="product__item__text">
+                        <h6><a href="#">Slim striped pocket shirt</a></h6>
+                        <div class="rating">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <div class="product__price">$ 59.0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+        $(document).on("click", ".sepete-ekle", function () {
+        var urunId = $(this).data("id");
+        var adet = $(".pro-qty input").val() || 1;
+        var renk = $("input[name='color__radio']:checked").attr("id") || "";
+        var beden = $("input[name='beden']:checked").attr("id") || "";
+
+        $.ajax({
+            url: "/Sepet/Ekle",
+            type: "POST",
+            data: {
+                urunId: urunId,
+                adet: adet,
+                renk: renk,
+                beden: beden
+            },
+            success: function (cevap) {
+                if (cevap.basarili) {
+                    $("#sepet-sayisi").text(cevap.urunSayisi);
+                    alert("Ürün sepete eklendi!");
+                }
+            },
+            error: function () {
+                alert("Bir hata oluştu, lütfen tekrar deneyin.");
+            }
+        });
+
+    });
+</script>
+<!-- Product Details Section End -->

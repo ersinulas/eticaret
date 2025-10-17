@@ -1,0 +1,374 @@
+﻿@model eticaret.Modeller.UrunListesi
+@using eticaret.Models
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Shop";
+    Layout = "~/Views/Shared/_Home.cshtml";
+    
+}
+
+@functions {
+    public IHtmlContent RenderKategoriler(IEnumerable<AltKategori> seviye, IEnumerable<AltKategori> tumListe)
+    {
+        var writer = new System.IO.StringWriter();
+
+        writer.WriteLine("<ul>");
+        foreach (var kat in seviye)
+        {
+            var cocuklar = tumListe.Where(x => x.AltkategoriId == kat.Id).ToList();
+
+            writer.WriteLine("<li><div class='card'><div class='card-heading'>");
+
+            if (cocuklar.Any())
+            {
+                writer.WriteLine($"<a data-toggle='collapse' data-target='#kat_{kat.Id}'>{kat.KategoriAdi}</a>");
+            }
+            else
+            {
+                writer.WriteLine($"<a href='/Home/Shop/{kat.Id}'>{kat.KategoriAdi}</a>");
+            }
+
+            writer.WriteLine("</div>");
+
+            if (cocuklar.Any())
+            {
+                writer.WriteLine($"<div id='kat_{kat.Id}' class='collapse'><div class='card-body'>");
+                writer.Write(RenderKategoriler(cocuklar, tumListe).ToString());
+                writer.WriteLine("</div></div>");
+            }
+
+            writer.WriteLine("</div></li>");
+        }
+        writer.WriteLine("</ul>");
+
+        return new HtmlString(writer.ToString());
+    }
+}
+
+
+
+
+<!-- Breadcrumb Begin -->
+<div class="breadcrumb-option">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+
+                <div class="breadcrumb__links">
+                    <a href="@Url.Action("Index", "Home")">
+                        <i class="fa fa-home"></i> Ana Sayfa
+                    </a>
+
+                    @* Ana kategori linki *@
+                    @if (Model.SeciliAnaKategori != null)
+                    {
+                        <a asp-action="Shop"
+                           asp-controller="Home"
+                           asp-route-id="@Model.SeciliAnaKategori.Id">
+                            @Model.SeciliAnaKategori.KategoriAdi
+                        </a>
+                    }
+
+                    @* Alt kategori zinciri *@
+                    @if (Model.BreadcrumbZincir != null)
+                    {
+                        foreach (var alt in Model.BreadcrumbZincir)
+                        {
+                            <a asp-action="Shop"
+                               asp-controller="Home"
+                               asp-route-id="@alt.Id">
+                                @alt.KategoriAdi
+                            </a>
+                        }
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Breadcrumb End -->
+
+    <!-- Shop Section Begin -->
+    <section class="shop spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-md-3">
+                    <div class="shop__sidebar">
+                        <div class="sidebar__categories">
+                            <div class="section-title">
+                                <h4>Categories</h4>
+                            </div>
+                        <div class="categories__accordion">
+                            <div class="accordion" id="accordionExample">
+
+                                @foreach (var ana in Model.Kategorilerim)
+                                {
+                                    var ilkAltlar = Model.Altkategorilerim
+                                    .Where(x => x.AnaKategoriId == ana.Id && x.AltkategoriId == null)
+                                    .ToList();
+
+                                    <div class="card">
+                                        <div class="card-heading">
+                                            @if (ilkAltlar.Any())
+                                            {
+                                                <a data-toggle="collapse" data-target="#ana_@ana.Id">@ana.KategoriAdi</a>
+                                            }
+                                            else
+                                            {
+                                                <a href="@Url.Action("Shop", "Home", new { id = ana.Id })">@ana.KategoriAdi</a>
+                                            }
+                                        </div>
+
+                                        @if (ilkAltlar.Any())
+                                        {
+                                            <div id="ana_@ana.Id" class="collapse" data-parent="#accordionExample">
+                                                <div class="card-body">
+                                                    @RenderKategoriler(ilkAltlar, Model.Altkategorilerim)
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+
+
+                            </div>
+                        </div>
+
+                        </div>
+                        <div class="sidebar__filter">
+                            <div class="section-title">
+                                <h4>Shop by price</h4>
+                            </div>
+                            <form asp-action="Shop" asp-controller="Home" method="get">
+                            <div class="filter-range-wrap">
+                                <div class="price-range ui-slider ui-corner-all ui-slider-horizontal ui-widget ui-widget-content"
+                                data-min="10" data-max="9999"></div>
+                                <div class="range-slider">
+                                    <div class="price-input">
+                                        <p>Price:</p>
+                                        <input type="text" name="min" id="minamount">
+                                        <input type="text" name="max" id="maxamount">
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" href="#">Filtrele</button>
+                            </form>
+                        </div>
+                        <div class="sidebar__sizes">
+                            <div class="section-title">
+                                <h4>Shop by size</h4>
+                            </div>
+                            <div class="size__list">
+                                <label for="xxs">
+                                    xxs
+                                    <input type="checkbox" id="xxs">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="xs">
+                                    xs
+                                    <input type="checkbox" id="xs">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="xss">
+                                    xs-s
+                                    <input type="checkbox" id="xss">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="s">
+                                    s
+                                    <input type="checkbox" id="s">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="m">
+                                    m
+                                    <input type="checkbox" id="m">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="ml">
+                                    m-l
+                                    <input type="checkbox" id="ml">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="l">
+                                    l
+                                    <input type="checkbox" id="l">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="xl">
+                                    xl
+                                    <input type="checkbox" id="xl">
+                                    <span class="checkmark"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="sidebar__color">
+                            <div class="section-title">
+                                <h4>Shop by size</h4>
+                            </div>
+                            <div class="size__list color__list">
+                                <label for="black">
+                                    Blacks
+                                    <input type="checkbox" id="black">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="whites">
+                                    Whites
+                                    <input type="checkbox" id="whites">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="reds">
+                                    Reds
+                                    <input type="checkbox" id="reds">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="greys">
+                                    Greys
+                                    <input type="checkbox" id="greys">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="blues">
+                                    Blues
+                                    <input type="checkbox" id="blues">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="beige">
+                                    Beige Tones
+                                    <input type="checkbox" id="beige">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="greens">
+                                    Greens
+                                    <input type="checkbox" id="greens">
+                                    <span class="checkmark"></span>
+                                </label>
+                                <label for="yellows">
+                                    Yellows
+                                    <input type="checkbox" id="yellows">
+                                    <span class="checkmark"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-9 col-md-9">
+                    <div class="row">
+                        @foreach (var urun in Model.Urunlerim)
+            {
+                        var resim = Model.UrunGorsellerim.FirstOrDefault(g => g.Urunid == urun.Id && g.Baslangic == true);
+                        var altkategoriid = Model.Altkategorilerim.FirstOrDefault(u => u.Id == urun.Kategoriid);
+                        var anakategoriadi = Model.Kategorilerim.FirstOrDefault(z => z.Id == altkategoriid.AnaKategoriId);
+                        <div class="col-lg-4 col-md-6">
+                            <div class="product__item">
+                                <div class="product__item__pic set-bg" data-setbg="@resim.Ad">
+                                    <div class="label new">New</div>
+                                    <ul class="product__hover">
+                                        <li><a href="@resim.Ad" class="image-popup"><span class="arrow_expand"></span></a></li>
+                                        <li><a href="#"><span class="icon_heart_alt"></span></a></li>
+                                        <li><a href="#"><span class="icon_bag_alt"></span></a></li>
+                                    </ul>
+                                </div>
+                                <div class="product__item__text">
+                                    <h6><a asp-action="UrunDetay" asp-controller="Home" asp-route-urunid="@urun.Id">@urun.UrunAdi</a></h6>
+                                    <div class="rating">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                    </div>
+                                    @if (urun.IndirimliFiyat != null)
+                                    {
+                                        <div class="product__price">
+                                            $  @urun.IndirimliFiyat <span>$  @urun.Satis</span>
+                                        </div>
+
+
+                                    }
+                                    else
+                                    {
+                                        <div class="product__price">
+                                            $  @urun.Satis
+                                        </div>
+                                    }
+
+
+                                </div>
+                            </div>
+                        </div>
+                        }
+
+                        <div class="col-lg-12 text-center">
+                            <div class="pagination__option">
+                                <a href="#">1</a>
+                                <a href="#">2</a>
+                                <a href="#">3</a>
+                                <a href="#"><i class="fa fa-angle-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Shop Section End -->
+
+    <!-- Instagram Begin -->
+    <div class="instagram">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-2 col-md-4 col-sm-4 p-0">
+                    <div class="instagram__item set-bg" data-setbg="img/instagram/insta-1.jpg">
+                        <div class="instagram__text">
+                            <i class="fa fa-instagram"></i>
+                            <a href="#"> ashion_shop</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-4 p-0">
+                    <div class="instagram__item set-bg" data-setbg="img/instagram/insta-2.jpg">
+                        <div class="instagram__text">
+                            <i class="fa fa-instagram"></i>
+                            <a href="#"> ashion_shop</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-4 p-0">
+                    <div class="instagram__item set-bg" data-setbg="img/instagram/insta-3.jpg">
+                        <div class="instagram__text">
+                            <i class="fa fa-instagram"></i>
+                            <a href="#"> ashion_shop</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-4 p-0">
+                    <div class="instagram__item set-bg" data-setbg="img/instagram/insta-4.jpg">
+                        <div class="instagram__text">
+                            <i class="fa fa-instagram"></i>
+                            <a href="#"> ashion_shop</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-4 p-0">
+                    <div class="instagram__item set-bg" data-setbg="img/instagram/insta-5.jpg">
+                        <div class="instagram__text">
+                            <i class="fa fa-instagram"></i>
+                            <a href="#"> ashion_shop</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-sm-4 p-0">
+                    <div class="instagram__item set-bg" data-setbg="img/instagram/insta-6.jpg">
+                        <div class="instagram__text">
+                            <i class="fa fa-instagram"></i>
+                            <a href="#"> ashion_shop</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Instagram End -->

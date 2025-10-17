@@ -1,0 +1,92 @@
+﻿
+@{
+    ViewData["Title"] = "Sohbet";
+    Layout = "~/Views/Shared/_Home.cshtml";
+}
+
+@model List<eticaret.Models.SohbetMesajlari>
+<div class="container mt-4">
+    <div class="row">
+        <!-- Sol Menü -->
+        <div class="col-md-4 col-lg-3 mb-4">
+            @Html.Partial("_ProfileMenu")
+        </div>
+
+        <!-- Sağ İçerik -->
+        <div class="col-md-8 col-lg-9">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-4">
+                        <i class="bi bi-chat-dots text-primary me-2"></i> Canlı Destek
+                    </h4>
+
+                    <!-- Mesaj Alanı -->
+                    <div id="mesajlar" class="border rounded-3 p-3 mb-3"
+                         style="height: 350px; overflow-y: auto; background-color: #f8f9fa;">
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var mesaj in Model)
+                            {
+                                <div class="mb-2">
+                                    <b>@mesaj.GonderenAdi (@mesaj.GonderenTuru):</b>
+                                    @mesaj.Mesaj
+                                    <small class="text-muted d-block">
+                                        @mesaj.GonderimTarihi.ToShortTimeString()
+                                    </small>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center text-muted mt-5">
+                                <i class="bi bi-chat-left-text fs-1 mb-2 d-block"></i>
+                                <p>Henüz bir mesaj bulunmuyor. Destek ekibimize buradan yazabilirsiniz.</p>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Mesaj Gönderme Alanı -->
+                    <div class="d-flex gap-2">
+                        <input type="text" id="mesajInput" class="form-control rounded-pill" placeholder="Mesajınızı yazın..." />
+                        <button id="gonderBtn" class="btn btn-primary px-4 rounded-pill">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SignalR Script -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script>
+       const oturumKodu = '@ViewBag.OturumKodu';
+    const musteriAdi = '@ViewBag.MusteriAdi';
+
+    const baglanti = new signalR.HubConnectionBuilder()
+        .withUrl("/sohbetHub")
+        .build();
+
+    // Yeni mesaj geldiğinde çalışır
+    baglanti.on("MesajAl", (gonderenTuru, gonderenAdi, mesaj, tarih) => {
+        const mesajDiv = document.createElement("div");
+        mesajDiv.classList.add("mb-2");
+        mesajDiv.innerHTML = `<b>${gonderenAdi} (${gonderenTuru}):</b> ${mesaj}
+            <small class="text-muted d-block">${new Date(tarih).toLocaleTimeString()}</small>`;
+        document.getElementById("mesajlar").appendChild(mesajDiv);
+        document.getElementById("mesajlar").scrollTop = document.getElementById("mesajlar").scrollHeight;
+    });
+
+    baglanti.start().then(() => {
+        baglanti.invoke("OturumaKatil", oturumKodu);
+    });
+
+    document.getElementById("gonderBtn").addEventListener("click", () => {
+        const mesaj = document.getElementById("mesajInput").value.trim();
+        if (!mesaj) return;
+        baglanti.invoke("MesajGonder", oturumKodu, "Musteri", musteriAdi, mesaj);
+        document.getElementById("mesajInput").value = "";
+    });
+</script>
+

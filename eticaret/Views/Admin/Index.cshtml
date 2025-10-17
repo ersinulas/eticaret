@@ -1,0 +1,148 @@
+﻿@using eticaret.Models
+@inject EticaretContext _db
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+}
+@model eticaret.Modeller.AdminVeri
+<div class="row">
+    <div class="col-md-12">
+        <div class="overview-wrap">
+            <h2 class="title-1">overview</h2>
+            <button class="au-btn au-btn-icon au-btn--blue">
+                <i class="zmdi zmdi-plus"></i>add item
+            </button>
+        </div>
+    </div>
+</div>
+<div class="row m-t-25">
+    <div class="col-sm-6 col-lg-3">
+        <div class="overview-item overview-item--c1">
+            <div class="overview__inner">
+                <div class="overview-box clearfix">
+                    <div class="icon">
+                        <i class="zmdi zmdi-account-o"></i>
+                    </div>
+                    <div class="text">
+                        <h2>@Model.KullaniciSayisi</h2>
+                        <span>Kullanıcı Sayısı</span>
+                    </div>
+                </div>
+                <div class="overview-chart">
+                    <canvas id="widgetChart1" width="195" height="115" style="display: block; box-sizing: border-box; height: 115px; width: 195px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="overview-item overview-item--c2">
+            <div class="overview__inner">
+                <div class="overview-box clearfix">
+                    <div class="icon">
+                        <i class="zmdi zmdi-shopping-cart"></i>
+                    </div>
+                    <div class="text">
+                        <h2>@Model.GunlukSatis</h2>
+                        <span>Günlük Sipariş</span>
+                    </div>
+                </div>
+                <div class="overview-chart">
+                    <canvas id="widgetChart2" height="115" style="display: block; box-sizing: border-box; height: 115px; width: 195px;" width="195"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="overview-item overview-item--c3">
+            <div class="overview__inner">
+                <div class="overview-box clearfix">
+                    <div class="icon">
+                        <i class="zmdi zmdi-calendar-note"></i>
+                    </div>
+                    <div class="text">
+                        <h2>1,086</h2>
+                        <span>this week</span>
+                    </div>
+                </div>
+                <div class="overview-chart">
+                    <canvas id="widgetChart3" height="115" style="display: block; box-sizing: border-box; height: 115px; width: 195px;" width="195"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="overview-item overview-item--c4">
+            <div class="overview__inner">
+                <div class="overview-box clearfix">
+                    <div class="icon">
+                        <i class="zmdi zmdi-money"></i>
+                    </div>
+                    <div class="text">
+                        <h2>₺ @Model.ToplamKazanc
+                        </h2>
+                        <span>Kazanç</span>
+                    </div>
+                </div>
+                <div class="overview-chart">
+                    <canvas id="widgetChart4" height="73" style="display: block; box-sizing: border-box; height: 73px; width: 195px;" width="195"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <h2 class="title-1 m-b-25">Son Siparişler</h2>
+        <div class="table-responsive table--no-card m-b-40">
+            <table class="table table-borderless table-striped table-earning">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Müşteri</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th>Tutar (₺)</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var siparis in Model.SiparisListesi)
+                    {
+                        var musteri = _db.Misafirs.Find(siparis.Musteriid);
+                        <tr>
+                            <td>@siparis.Id</td>
+                            <td>@musteri.Isim</td>
+                            <td>@siparis.Tarih</td>
+                            <td>
+                                @if (siparis.Durum == 3)
+                                {
+                                    <span class="badge bg-success">Tamamlandı</span>
+                                }
+                                else if (siparis.Durum == 1)
+                                {
+                                    <span class="badge bg-warning">Hazırlanıyor</span>
+                                }
+                                else if (siparis.Durum == 2)
+                                {
+                                    <span class="badge bg-secondary">Kargoda</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">İptal</span>
+                                }
+                            </td>
+                            <td>@siparis.Toplam</td>
+                            <td>
+                                <a asp-action="SiparisDetay" asp-controller="Admin" asp-route-id="@siparis.Id" class="btn btn-sm btn-outline-primary">
+                                    <i class="zmdi zmdi-eye"></i> Görüntüle
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+

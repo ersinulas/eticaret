@@ -1,0 +1,96 @@
+﻿
+@{
+    ViewData["Title"] = "Siparisler";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+    var k = 1;
+}
+
+@model List<Siparisler>
+@inject EticaretContext _db
+
+<div class="row">
+    <div class="col-lg-12">
+        <h2 class="title-1 m-b-25">📦 Sipariş Listesi</h2>
+
+        <div class="table-responsive table--no-card m-b-40">
+            <table class="table table-borderless table-striped table-earning">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Müşteri</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th>Tutar (₺)</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int sayfa = Convert.ToInt32(Context.Request.Query["page"].FirstOrDefault() ?? "1");
+                        int sayfaBoyutu = 10;
+                        var siparisler = Model
+                        .OrderByDescending(x => x.Tarih)
+                        .Skip((sayfa - 1) * sayfaBoyutu)
+                        .Take(sayfaBoyutu)
+                        .ToList();
+
+                        foreach (var siparis in siparisler)
+                        {
+                            
+                            var musteri = _db.Misafirs.Find(siparis.Musteriid);
+                            <tr>
+                                <td>@k</td>
+                                <td>@musteri?.Isim</td>
+                                <td>@siparis.Tarih</td>
+                                <td>
+                                    @if (siparis.Durum == 3)
+                                    {
+                                        <span class="badge bg-success">Tamamlandı</span>
+                                    }
+                                    else if (siparis.Durum == 1)
+                                    {
+                                        <span class="badge bg-warning text-dark">Hazırlanıyor</span>
+                                    }
+                                    else if (siparis.Durum == 2)
+                                    {
+                                        <span class="badge bg-secondary">Kargoda</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">İptal</span>
+                                    }
+                                </td>
+                                <td>@siparis.Toplam?.ToString("N2")</td>
+                                <td>
+                                    <a asp-action="SiparisDetay" asp-controller="Admin" asp-route-id="@siparis.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="zmdi zmdi-eye"></i> Görüntüle
+                                    </a>
+                                </td>
+                            </tr>
+                            k++;
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Sayfalama -->
+        <nav aria-label="Sayfa Geçişi">
+            <ul class="pagination justify-content-center">
+                @{
+                    int toplamKayit = Model.Count();
+                    int toplamSayfa = (int)Math.Ceiling((decimal)toplamKayit / 10);
+
+                    for (int i = 1; i <= toplamSayfa; i++)
+                    {
+                        bool aktif = i == sayfa;
+                        <li class="page-item @(aktif ? "active" : "")">
+                            <a class="page-link" href="?page=@i">@i</a>
+                        </li>
+                    }
+                }
+            </ul>
+        </nav>
+    </div>
+</div>
+

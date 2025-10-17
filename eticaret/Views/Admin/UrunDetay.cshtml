@@ -1,0 +1,89 @@
+﻿
+
+
+@model eticaret.Controllers.UrunDetayView
+@{
+    ViewData["Title"] = "Ürün Detay";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+}
+
+<h4>@Model.UrunAdi — Ürün Detayları</h4>
+
+<form asp-action="UrunDetayEkle" method="post" class="mb-4">
+    <input type="hidden" name="UrunId" value="@Model.UrunId" />
+
+    <div id="rows">
+        <div class="row g-2 mb-2 detay-row">
+            <div class="col-2">
+                <input name="Numara" type="number" class="form-control" placeholder="Numara">
+            </div>
+            <div class="col-2">
+                <input name="Beden" type="text" class="form-control" placeholder="Beden">
+            </div>
+            <div class="col-3">
+                <input name="Renk" type="text" class="form-control" placeholder="Renk">
+            </div>
+            <div class="col-3">
+                <input name="Boy" type="text" class="form-control" placeholder="Boy">
+            </div>
+            <div class="col-2">
+                <button type="button" class="btn btn-outline-danger w-100 remove">Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="button" id="addRow" class="btn btn-secondary">Satır Ekle</button>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+    </div>
+</form>
+
+<table class="table table-sm table-bordered">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Numara</th>
+            <th>Beden</th>
+            <th>Renk</th>
+            <th>Boy</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (int i = 0; i < Model.Detaylar.Count; i++)
+        {
+            var d = Model.Detaylar[i];
+            <tr>
+                <td>@(i + 1)</td>
+                <td>@d.Numara</td>
+                <td>@d.Beden</td>
+                <td>@d.Renk</td>
+                <td>@d.Boy</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    (function(){
+      const $ = jQuery;
+
+      $('#addRow').on('click', function(){
+        const $first = $('.detay-row').first();
+        const $clone = $first.clone(true);
+        $clone.find('input').val('');
+        $('#rows').append($clone);
+      });
+
+      $('#rows').on('click', '.remove', function(){
+        const $rows = $('.detay-row');
+        if ($rows.length > 1) {
+          $(this).closest('.detay-row').remove();
+        } else {
+          $rows.find('input').val('');
+        }
+      });
+    })();
+</script>
+
+

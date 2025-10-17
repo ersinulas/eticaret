@@ -1,0 +1,142 @@
+﻿
+@{
+    ViewData["Title"] = "SiparisDetay";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+    
+    var siparis = ViewBag.Siparis as Siparisler;
+    ViewBag.Durumlar = new List<SelectListItem>
+{
+    new SelectListItem { Text = "Hazırlanıyor", Value = "1" },
+    new SelectListItem { Text = "Kargoda", Value = "2" },
+    new SelectListItem { Text = "Tamamlandı", Value = "3" },
+    new SelectListItem { Text = "İptal", Value = "4" },
+};
+}
+
+@model List<SiparisDetay>
+@inject EticaretContext _db
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="overview-wrap mb-4 d-flex justify-content-between align-items-center">
+            <h2 class="title-1">🧾 Sipariş Detayları (#@siparis?.Id)</h2>
+            <a href="/Siparis/Siparisler" class="au-btn au-btn-icon au-btn--blue">
+                <i class="zmdi zmdi-arrow-left"></i> Geri Dön
+            </a>
+        </div>
+
+        <!-- Sipariş Durumu Güncelleme Formu -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <form method="post" asp-action="DurumGuncelle" asp-controller="Admin">
+                    <input type="hidden" name="siparisId" value="@siparis?.Id" />
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Sipariş Durumu:</label>
+                        </div>
+                        <div class="col-md-5">
+                            <select name="durum" class="form-select form-control">
+                                @if (siparis?.Durum == 1)
+                                {
+                                    <option value="1" selected>Hazırlanıyor</option>
+                                }
+                                else
+                                {
+                                    <option value="1">Hazırlanıyor</option>
+                                }
+                                @if (siparis?.Durum == 2)
+                                {
+                                    <option value="2" selected>Kargoda</option>
+                                }
+                                else
+                                {
+                                    <option value="2">Kargoda</option>
+                                }
+                                @if (siparis?.Durum == 3)
+                                {
+                                    <option value="3" selected>Tamamlandı</option>
+                                }
+                                else
+                                {
+                                    <option value="3">Tamamlandı</option>
+                                }
+                                @if (siparis?.Durum == 4)
+                                {
+                                    <option value="4" selected>İptal</option>
+                                }
+                                else
+                                {
+                                    <option value="4">İptal</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-success">
+                                <i class="zmdi zmdi-check"></i> Güncelle
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Ürün Detay Tablosu -->
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive table--no-card m-b-40">
+                <table class="table table-borderless table-striped table-earning">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Ürün Adı</th>
+                            <th>Renk</th>
+                            <th>Beden</th>
+                            <th>Adet</th>
+                            <th>Birim Fiyat (₺)</th>
+                            <th>Toplam (₺)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int sayac = 1;
+                            decimal genelToplam = 0;
+
+                            foreach (var item in Model)
+                            {
+                                var urun = _db.Urunlers.Find(item.Urunid);
+                                decimal satirToplam = (item.Fiyat ?? 0) * (item.Adet ?? 0);
+                                genelToplam += satirToplam;
+
+                                <tr>
+                                    <td>@sayac</td>
+                                    <td>@urun?.UrunAdi</td>
+                                    <td>@item.Renk</td>
+                                    <td>@item.Beden</td>
+                                    <td>@item.Adet</td>
+                                    <td>@item.Fiyat?.ToString("N2")</td>
+                                    <td>@satirToplam.ToString("N2")</td>
+                                </tr>
+                                sayac++;
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="6" class="text-end fw-bold">Genel Toplam:</td>
+                            <td class="fw-bold text-success">@genelToplam.ToString("N2") ₺</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                Bu siparişe ait ürün detayı bulunamadı.
+            </div>
+        }
+    </div>
+</div>
+

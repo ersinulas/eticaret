@@ -1,0 +1,47 @@
+﻿@model List<eticaret.Models.SohbetOturumlari>
+
+@{
+    ViewData["Title"] = "Canlı Sohbetler";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+}
+
+<div class="container mt-4">
+    <h4 class="fw-bold mb-3">
+        <i class="bi bi-chat-square-dots text-primary me-2"></i> Aktif Sohbetler
+    </h4>
+
+    <table class="table table-bordered align-middle" id="sohbetTablosu">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Müşteri ID</th>
+                <th>Oturum Kodu</th>
+                <th>Başlangıç Tarihi</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="sohbetTabloGovde">
+            @Html.Partial("_SohbetTablo", Model)
+        </tbody>
+    </table>
+</div>
+
+<!-- jQuery (eğer layoutta yoksa) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    // Her 2 saniyede bir tabloyu yenile
+    setInterval(function () {
+        $.ajax({
+            url: '@Url.Action("Liste", "AdminSohbet")',
+            type: 'GET',
+            success: function (veri) {
+                $("#sohbetTabloGovde").html(veri);
+            },
+            error: function () {
+                console.log("Veri alınamadı.");
+            }
+        });
+    }, 7000); // 2000 ms = 2 saniye
+</script>
